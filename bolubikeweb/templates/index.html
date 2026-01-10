@@ -145,7 +145,7 @@
                     <div class="card border-danger border-opacity-25 w-100 shadow-sm">
                         {% if r.imagen %}
                             <img src="{{ r.imagen.url }}" class="card-img-top" 
-                                 onclick="ampliarImagen('{{ r.nombre|escapejs }}', '{{ r.marca|escapejs }}', '{{ r.precio|unlocalize|floatformat:0 }}', '{{ r.stock }}', '{{ r.categoria|escapejs }}', '{{ r.imagen.url }}', '{{ r.descripcion|escapejs }}', '{{ r.precio_oferta|unlocalize|floatformat:0 }}')">
+                                 onclick="ampliarImagen('{{ r.nombre|escapejs }}', '{{ r.marca|escapejs }}', '{{ r.precio|floatformat:0 }}', '{{ r.stock }}', '{{ r.categoria|escapejs }}', '{{ r.imagen.url }}', '{{ r.descripcion|escapejs }}', '{{ r.precio_oferta|floatformat:0 }}')">
                         {% endif %}
 
                         <div class="card-body">
@@ -173,7 +173,7 @@
                 <div class="card shadow-sm w-100">
                     {% if r.imagen %}
                         <img src="{{ r.imagen.url }}" class="card-img-top" alt="{{ r.nombre }}" 
-                             onclick="ampliarImagen('{{ r.nombre|escapejs }}', '{{ r.marca|escapejs }}', '{{ r.precio|unlocalize|floatformat:0 }}', '{{ r.stock }}', '{{ r.categoria|escapejs }}', '{{ r.imagen.url }}{% for img in r.imagenes_adicionales.all %},{{ img.imagen.url }}{% endfor %}', '{{ r.descripcion|escapejs }}', '{{ r.precio_oferta|unlocalize|floatformat:0 }}')">
+                             onclick="ampliarImagen('{{ r.nombre|escapejs }}', '{{ r.marca|escapejs }}', '{{ r.precio|floatformat:0 }}', '{{ r.stock }}', '{{ r.categoria|escapejs }}', '{{ r.imagen.url }}{% for img in r.imagenes_adicionales.all %},{{ img.imagen.url }}{% endfor %}', '{{ r.descripcion|escapejs }}', '{{ r.precio_oferta|floatformat:0 }}')">
                     {% else %}
                         <img src="https://via.placeholder.com/400x300?text=Sin+Imagen" class="card-img-top">
                     {% endif %}
@@ -267,19 +267,20 @@
         document.getElementById('modalCategoria').innerText = categoria;
         document.getElementById('modalDescripcion').innerText = descripcion || "Sin descripción adicional.";
 
-        let pNormal = parseInt(precio);
-        let pOferta = (precioOferta && precioOferta !== 'None' && precioOferta !== '') ? parseInt(precioOferta) : null;
-        let pFinalLabel = "";
+        let pNormal = parseInt(precio.toString().replace(/\D/g, ""), 10);
+        let pOferta = (precioOferta && precioOferta !== 'None' && precioOferta !== '') ? parseInt(precioOferta.toString().replace(/\D/g, ""), 10) : null;
+        
+        let pFinalFormateado = "";
 
         if (pOferta && pOferta < pNormal) {
-            pFinalLabel = `$ ${pOferta.toLocaleString('es-CL')}`;
+            pFinalFormateado = `$ ${pOferta.toLocaleString('es-CL')}`;
             document.getElementById('modalPrecio').innerHTML = `
-                <span class="text-danger">${pFinalLabel}</span>
+                <span class="text-danger">${pFinalFormateado}</span>
                 <small class="text-muted text-decoration-line-through fs-5 ms-2">$ ${pNormal.toLocaleString('es-CL')}</small>
             `;
         } else {
-            pFinalLabel = `$ ${pNormal.toLocaleString('es-CL')}`;
-            document.getElementById('modalPrecio').innerText = pFinalLabel;
+            pFinalFormateado = `$ ${pNormal.toLocaleString('es-CL')}`;
+            document.getElementById('modalPrecio').innerText = pFinalFormateado;
             document.getElementById('modalPrecio').className = "text-success fw-bold";
         }
 
@@ -294,7 +295,7 @@
             contenedor.appendChild(div);
         });
 
-        const mensaje = `Hola Bolubike! Me interesa el repuesto: ${nombre}. Valor: ${pFinalLabel}. ¿Está disponible?`;
+        const mensaje = `Hola Bolubike! Me interesa el repuesto: ${nombre}. Valor: ${pFinalFormateado}. ¿Está disponible?`;
         document.getElementById('btnWA').href = `https://wa.me/56994948588?text=${encodeURIComponent(mensaje)}`;
 
         var miModal = new bootstrap.Modal(document.getElementById('modalImagen'));

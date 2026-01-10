@@ -1,7 +1,7 @@
 from django.shortcuts import render
 from .models import Repuesto
 
-def lista_repuestos(request):
+def home(request):
     buscar = request.GET.get('buscar')
     
     if buscar:
@@ -11,7 +11,7 @@ def lista_repuestos(request):
 
     promociones = repuestos.filter(precio_oferta__isnull=False)
 
-    return render(request, 'tu_plantilla.html', {
+    return render(request, 'index.html', {
         'repuestos': repuestos,
         'promociones': promociones,
     })

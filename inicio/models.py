@@ -4,7 +4,8 @@ class Repuesto(models.Model):
     nombre = models.CharField(max_length=100)
     marca = models.CharField(max_length=50)
     categoria = models.CharField(max_length=50) 
-    precio = models.DecimalField(max_digits=10, decimal_places=2)
+    precio = models.IntegerField() # Lo cambié a Integer para precios chilenos sin decimales
+    precio_oferta = models.IntegerField(null=True, blank=True, verbose_name="Precio de Oferta (Opcional)") # <--- CAMPO NUEVO
     stock = models.IntegerField()
     imagen = models.ImageField(upload_to='repuestos/', null=True, blank=True)
     descripcion = models.TextField(blank=True, null=True, verbose_name="Descripción del producto")
